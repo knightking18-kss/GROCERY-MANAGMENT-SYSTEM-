@@ -1,0 +1,23 @@
+{
+  "name": "grocerymart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Grocery Management System — customers, inventory & billing (React + Vite, offline-first)",
+  "author": "Solo Project",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.0",
+    "vite": "^6.0.0"
+  }
+}
