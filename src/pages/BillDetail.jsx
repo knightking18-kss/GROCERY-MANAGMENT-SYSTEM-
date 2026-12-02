@@ -30,15 +30,25 @@ export default function BillDetail() {
   const print = () => window.print()
 
   const exportCsv = () => {
-    const headers = ['#', 'Item', 'Qty', 'Unit', 'Price', 'Amount']
-    const rows = (bill.items || []).map((it, i) => [i + 1, it.name, it.qty, it.unit, num(it.price).toFixed(2), (num(it.qty) * num(it.price)).toFixed(2)])
-    rows.push([], ['Subtotal', '', '', '', '', num(bill.subtotal).toFixed(2)])
-    rows.push(['Discount', '', '', '', '', (-num(bill.discountAmount)).toFixed(2)])
-    rows.push(['Tax', '', '', '', '', num(bill.taxAmount).toFixed(2)])
-    rows.push(['Shipping', '', '', '', '', num(bill.shipping).toFixed(2)])
-    rows.push(['Total', '', '', '', '', num(bill.total).toFixed(2)])
-    rows.push(['Amount paid', '', '', '', '', num(bill.amountPaid).toFixed(2)])
-    rows.push(['Balance due', '', '', '', '', num(bill.balance).toFixed(2)])
+    const headers = ['#', 'Item', 'Qty', 'Unit', 'Price', 'Discount', 'Amount']
+    const rows = []
+    ;(bill.items || []).forEach((it, i) => {
+      const gross = num(it.qty) * num(it.price)
+      const disc = num(it.itemDiscount)
+      rows.push([i + 1, it.name, it.qty, it.unit, num(it.price).toFixed(2), disc.toFixed(2), (gross - disc).toFixed(2)])
+      for (const a of it.accessories || []) {
+        rows.push(['', `  + accessory: ${a.name}`, a.qty, a.unit, num(a.price).toFixed(2), '', (num(a.qty) * num(a.price)).toFixed(2)])
+      }
+    })
+    rows.push([], ['Subtotal', '', '', '', '', '', num(bill.subtotal).toFixed(2)])
+    if (num(bill.itemDiscountTotal) > 0) rows.push(['Item discounts', '', '', '', '', '', (-num(bill.itemDiscountTotal)).toFixed(2)])
+    rows.push(['Discount', '', '', '', '', '', (-num(bill.discountAmount)).toFixed(2)])
+    rows.push(['Tax', '', '', '', '', '', num(bill.taxAmount).toFixed(2)])
+    rows.push(['Shipping', '', '', '', '', '', num(bill.shipping).toFixed(2)])
+    if (num(bill.roundOffAmount) !== 0) rows.push(['Round off', '', '', '', '', '', num(bill.roundOffAmount).toFixed(2)])
+    rows.push(['Total', '', '', '', '', '', num(bill.total).toFixed(2)])
+    rows.push(['Amount paid', '', '', '', '', '', num(bill.amountPaid).toFixed(2)])
+    rows.push(['Balance due', '', '', '', '', '', num(bill.balance).toFixed(2)])
     downloadCsv(`invoice-${bill.invoiceNo}`, headers, rows)
     toast.success('Invoice exported')
   }

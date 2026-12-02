@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CATEGORIES } from '../data/seed'
 
 const EMPTY = {
-  name: '', sku: '', category: 'Staples', unit: 'pcs', price: '', cost: '', stock: '', lowStock: '',
+  name: '', sku: '', category: 'Staples', unit: 'pcs', price: '', cost: '', stock: '', lowStock: '', isAccessory: false,
 }
 
 export function validateProduct(values) {
@@ -28,6 +28,7 @@ export default function ProductForm({ initial = null, onSubmit, onCancel, submit
           cost: initial.cost ?? '',
           stock: initial.stock ?? '',
           lowStock: initial.lowStock ?? lowStockDefault,
+          isAccessory: initial.isAccessory ?? false,
         }
       : {}),
   })
@@ -55,6 +56,7 @@ export default function ProductForm({ initial = null, onSubmit, onCancel, submit
       cost: values.cost === '' || values.cost == null ? 0 : Number(values.cost) || 0,
       stock: Number(values.stock) || 0,
       lowStock: values.lowStock === '' || values.lowStock == null ? lowStockDefault : Number(values.lowStock) || 0,
+      isAccessory: !!values.isAccessory,
     })
   }
 
@@ -112,6 +114,15 @@ export default function ProductForm({ initial = null, onSubmit, onCancel, submit
         <input type="number" min="0" step="1" value={values.lowStock} onChange={set('lowStock')} placeholder={String(lowStockDefault)} />
         {errors.lowStock && <span className="field-error">{errors.lowStock}</span>}
       </div>
+
+      <label className="checkbox span-2" style={{ marginTop: 2 }}>
+        <input
+          type="checkbox"
+          checked={!!values.isAccessory}
+          onChange={(e) => setValues((s) => ({ ...s, isAccessory: e.target.checked }))}
+        />
+        🎁 Accessory item — can be added as an extra on any bill item
+      </label>
 
       <div className="form-actions span-2">
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}

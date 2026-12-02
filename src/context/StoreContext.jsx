@@ -24,12 +24,18 @@ function normalize(db) {
 }
 
 // ---- stock helpers (pure) ----
+function addDelta(deltas, productId, qty) {
+  if (!productId) return
+  deltas.set(productId, (deltas.get(productId) || 0) + num(qty))
+}
+
 function applyStock(products, items, sign) {
   // sign = -1 to deduct (selling), +1 to restore
   const deltas = new Map()
   for (const it of items || []) {
-    if (!it.productId) continue
-    deltas.set(it.productId, (deltas.get(it.productId) || 0) + num(it.qty))
+    addDelta(deltas, it.productId, it.qty)
+    // extra accessories can also reference inventory products
+    for (const a of it.accessories || []) addDelta(deltas, a.productId, a.qty)
   }
   if (deltas.size === 0) return products
   return products.map((p) => {
@@ -161,6 +167,18 @@ export function StoreProvider({ children }) {
         unit: it.unit || '',
         qty: round2(num(it.qty)),
         price: round2(num(it.price)),
+        itemDiscount: round2(Math.max(0, num(it.itemDiscount))),
+        // extra accessories bundled with this bill item
+        accessories: (it.accessories || [])
+          .map((a) => ({
+            id: a.id || uid(),
+            productId: a.productId || null,
+            name: (a.name || '').trim(),
+            unit: a.unit || '',
+            qty: round2(num(a.qty)),
+            price: round2(num(a.price)),
+          }))
+          .filter((a) => a.name !== ''),
       }))
 
       const totals = computeTotals({
@@ -169,6 +187,7 @@ export function StoreProvider({ children }) {
         discountValue: num(input.discountValue),
         taxRate: num(input.taxRate),
         shipping: num(input.shipping),
+        roundOff: !!input.roundOff,
       })
 
       const amountPaid = round2(Math.max(0, num(input.amountPaid)))
@@ -189,6 +208,10 @@ export function StoreProvider({ children }) {
         updatedAt: now,
         items,
         ...totals,
+        roundOff: !!input.roundOff,
+        dueDate: input.dueDate || '',
+        terms: (input.terms || '').trim(),
+        customerGstin: (input.customerGstin || '').trim(),
         amountPaid,
         balance,
         status,

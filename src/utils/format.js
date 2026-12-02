@@ -96,3 +96,64 @@ export function initials(name) {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
+
+// ---- number to words (for invoice "amount in words") ----
+const ONES = [
+  'Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+  'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen',
+]
+const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+
+function under1000(n) {
+  const parts = []
+  const hundreds = Math.floor(n / 100)
+  const rest = n % 100
+  if (hundreds) parts.push(`${ONES[hundreds]} Hundred`)
+  if (rest) {
+    if (rest < 20) parts.push(ONES[rest])
+    else {
+      const t = Math.floor(rest / 10)
+      const o = rest % 10
+      parts.push(o ? `${TENS[t]}-${ONES[o]}` : TENS[t])
+    }
+  }
+  return parts.join(' ')
+}
+
+// International scale (thousand / million / billion).
+const SCALES = [
+  { value: 1_000_000_000, label: 'Billion' },
+  { value: 1_000_000, label: 'Million' },
+  { value: 1_000, label: 'Thousand' },
+]
+
+export function numberToWords(value) {
+  const n = Math.floor(Math.abs(num(value)))
+  if (n === 0) return 'Zero'
+  let remaining = n
+  const parts = []
+  for (const { value: scale, label } of SCALES) {
+    if (remaining >= scale) {
+      const count = Math.floor(remaining / scale)
+      parts.push(`${under1000(count)} ${label}`)
+      remaining %= scale
+    }
+  }
+  if (remaining) parts.push(under1000(remaining))
+  return parts.join(' ')
+}
+
+// Full "amount in words" string for an invoice, e.g. "One Thousand Two Hundred Thirty-Four and 50/100 Only".
+export function amountInWords(value, { currency = '', minor = '' } = {}) {
+  const v = num(value)
+  const negative = v < 0
+  const abs = Math.abs(v)
+  const whole = Math.floor(abs + 1e-9)
+  const cents = Math.round((abs - whole) * 100)
+  let words = numberToWords(whole)
+  if (cents) words += ` and ${cents}/100`
+  if (currency) words = `${currency} ${words}`
+  if (minor && !cents) { /* keep simple */ }
+  words += ' Only'
+  return negative ? `Minus ${words}` : words
+}

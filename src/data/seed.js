@@ -29,7 +29,7 @@ export function emptyDb() {
   }
 }
 
-const CATEGORIES = ['Produce', 'Dairy', 'Bakery', 'Staples', 'Snacks', 'Beverages', 'Household', 'Personal Care']
+const CATEGORIES = ['Produce', 'Dairy', 'Bakery', 'Staples', 'Snacks', 'Beverages', 'Household', 'Personal Care', 'Accessories']
 
 // ---- Demo dataset (used on first run + "Load demo data") --------------------
 
@@ -85,7 +85,16 @@ export function seedDb() {
     { name: 'Toilet Paper', sku: 'HHD-TP-1', category: 'Household', unit: 'roll', price: 45, cost: 30, stock: 60, lowStock: 12 },
     { name: 'Toothpaste', sku: 'PRS-TPS-1', category: 'Personal Care', unit: 'tube', price: 75, cost: 50, stock: 40, lowStock: 8 },
     { name: 'Shampoo', sku: 'PRS-SHP-1', category: 'Personal Care', unit: 'bottle', price: 180, cost: 130, stock: 22, lowStock: 5 },
-  ].map((p) => ({ id: uid(), createdAt: daysAgo(90), updatedAt: daysAgo(90), ...p }))
+    // Accessories — extras that can be bundled onto any bill item
+    { name: 'Shopping Bag', sku: 'ACC-BAG-1', category: 'Accessories', unit: 'pcs', price: 5, cost: 2, stock: 500, lowStock: 50, isAccessory: true },
+    { name: 'Paper Bag', sku: 'ACC-BAG-2', category: 'Accessories', unit: 'pcs', price: 2, cost: 1, stock: 800, lowStock: 100, isAccessory: true },
+    { name: 'Gift Wrap', sku: 'ACC-WRP-1', category: 'Accessories', unit: 'pcs', price: 20, cost: 10, stock: 120, lowStock: 20, isAccessory: true },
+    { name: 'Cutlery Set', sku: 'ACC-CUT-1', category: 'Accessories', unit: 'pcs', price: 10, cost: 5, stock: 200, lowStock: 25, isAccessory: true },
+    { name: 'Ice Bag', sku: 'ACC-ICE-1', category: 'Accessories', unit: 'pcs', price: 10, cost: 3, stock: 300, lowStock: 40, isAccessory: true },
+    { name: 'Silica Gel Pack', sku: 'ACC-SIL-1', category: 'Accessories', unit: 'pcs', price: 1, cost: 0.4, stock: 1000, lowStock: 100, isAccessory: true },
+    { name: 'Sticker / Label', sku: 'ACC-LBL-1', category: 'Accessories', unit: 'pcs', price: 1, cost: 0.2, stock: 1000, lowStock: 100, isAccessory: true },
+    { name: 'Carry Box', sku: 'ACC-BOX-1', category: 'Accessories', unit: 'pcs', price: 15, cost: 8, stock: 150, lowStock: 20, isAccessory: true },
+  ].map((p) => ({ id: uid(), createdAt: daysAgo(90), updatedAt: daysAgo(90), isAccessory: false, ...p }))
 
   const byName = (n) => products.find((p) => p.name === n)
   const cust = (i) => customers[i]
